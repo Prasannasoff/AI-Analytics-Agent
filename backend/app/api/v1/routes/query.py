@@ -1,0 +1,25 @@
+from fastapi import APIRouter, HTTPException
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.schemas.query import QueryRequest, QueryResponse
+from app.services.query_service import QueryService
+
+router = APIRouter()
+
+query_service = QueryService()
+
+
+@router.post("/query", response_model=QueryResponse)
+def process_query(request: QueryRequest):
+
+    try:
+        return query_service.process_query(request.question)
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database query execution failed"
+        )

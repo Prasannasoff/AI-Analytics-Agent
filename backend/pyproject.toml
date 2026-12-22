@@ -1,0 +1,6 @@
+[project]
+name = "ai-analytics-engine"
+version = "0.1.0"
+description = "AI-powered analytics engine using natural language and SQL"
+requires-python = ">=3.11"
+dependencies = []
