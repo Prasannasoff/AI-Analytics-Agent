@@ -1,10 +1,10 @@
-from app.agents.sql_analyst.graph import SQLAnalystGraph
+from app.agents.sql_analyst.agent import SQLAnalystAgent
 
 
 class QueryService:
 
     def __init__(self):
-        self.sql_analyst_graph = SQLAnalystGraph()
+        self.sql_analyst_graph = SQLAnalystAgent()
 
     def process_query(self, question: str):
 

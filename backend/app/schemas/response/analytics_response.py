@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import Literal, Any
 from pydantic import BaseModel, ConfigDict
 
 
@@ -14,4 +14,11 @@ class AnalyticsResponse(BaseModel):
         "table",
         "summary"
     ]
-    data: Any
+    data: list[dict[str, Any]] | None = None
+
+
+class QueryResponse(BaseModel):
+    question: str
+    generated_sql: str
+    results: dict[str, Any]
+    analysis: AnalyticsResponse

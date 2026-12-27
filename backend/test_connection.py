@@ -1,4 +1,4 @@
-from app.repositories.schema_repository import SchemaRepository
+from app.repositories.database_schema_repository import SchemaRepository
 
 repository = SchemaRepository()
 
