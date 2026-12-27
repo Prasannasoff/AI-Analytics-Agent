@@ -14,7 +14,7 @@ query_service = QueryService()
 def process_query(request: QueryRequest):
 
     try:
-        return query_service.process_query(request.question)
+        return query_service.process_query(request.question, str(request.thread_id))
 
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))

@@ -1,23 +1,40 @@
-def build_sql_prompt(question: str, schema: dict) -> str:
+
+import json
+
+
+def build_sql_prompt(
+    question: str,
+    schema: dict,
+    task: dict,
+    previous_results: dict
+) -> str:
 
     return f"""
 You are a PostgreSQL SQL query generation assistant.
 
-Your task is to generate a SQL query based on the user's question
-and the provided database schema.
+Generate SQL to accomplish the current analytical task.
+
+ORIGINAL USER QUESTION:
+{question}
 
 DATABASE SCHEMA:
-{schema}
+{json.dumps(schema, indent=2, default=str)}
 
-USER QUESTION:
-{question}
+CURRENT ANALYTICAL TASK:
+{json.dumps(task, indent=2, default=str)}
+
+RESULTS FROM PREVIOUS TASKS:
+{json.dumps(previous_results, indent=2, default=str)}
 
 RULES:
 1. Generate PostgreSQL-compatible SQL.
-2. Use only tables and columns present in the schema.
+2. Use only tables and columns present in the database schema.
 3. Generate only SELECT queries.
 4. Never generate INSERT, UPDATE, DELETE, DROP, ALTER or TRUNCATE.
 5. Use appropriate JOIN conditions based on foreign keys.
 6. Do not invent table names or column names.
-7. Return only the SQL query without Markdown formatting.
+7. Use previous task results whenever the current task depends on them.
+8. Do not independently recalculate completed tasks unless necessary.
+9. Generate SQL only for the current analytical task.
+10. Return only the SQL query without Markdown formatting.
 """

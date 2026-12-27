@@ -7,8 +7,10 @@ analytics_agent = AnalyticsAgent()
 def analyze_results(state: SQLAnalystState):
 
     analysis = analytics_agent.analyze(
-        question=state["question"],
-        results=state["results"]
+        question=state["resolved_question"],
+        completed_tasks=state["completed_tasks"]
     )
 
-    return {"analysis": analysis}
+    return {
+        "analysis": analysis
+    }

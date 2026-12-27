@@ -1,3 +1,4 @@
+
 from collections import Counter
 
 from app.llm.provider import LLMProvider
@@ -12,16 +13,16 @@ class AnalyticsAgent:
 
     def build_analytics_context(self, results: dict) -> dict:
 
-        rows = results["rows"]
+        rows = results["results"]["rows"]
 
         context = {
-            "columns": results["columns"],
-            "row_count": results["row_count"],
+            "columns": results["results"]["columns"],
+            "row_count": results["results"]["row_count"],
             "sample_rows": rows[:3],
             "column_summaries": {}
         }
 
-        for column in results["columns"]:
+        for column in results["results"]["columns"]:
 
             values = []
             numeric_values = []
@@ -62,25 +63,37 @@ class AnalyticsAgent:
 
         return context
 
-    def analyze(self, question: str, results: dict) -> dict:
+    def analyze(self, question: str, completed_tasks: list) -> dict:
 
-        analytics_context = self.build_analytics_context(results)
+        task_contexts = []
+
+        for task in completed_tasks:
+            task_contexts.append({
+                "task_id": task["task_id"],
+                "description": task["description"],
+                "status": task["status"],
+                "analytics_context": self.build_analytics_context(task)
+            })
 
         prompt = build_analytics_prompt(
             question=question,
-            results=analytics_context
+            task_results=task_contexts
         )
 
         analysis = self.llm_provider.generate_structured(
             prompt=prompt,
             response_schema=AnalyticsLLMResponse
         )
-        response = {
-            "answer": analysis.answer,
-            "response_type": analysis.response_type
-        }
+
+        # Preserve the original API behavior.
+        data = None
 
         if analysis.response_type in ["list", "table", "comparison"]:
-            response["data"] = results["rows"]
+            if completed_tasks:
+                data = completed_tasks[-1]["results"]["rows"]
 
-        return response
+        return {
+            "answer": analysis.answer,
+            "response_type": analysis.response_type,
+            "data": data
+        }

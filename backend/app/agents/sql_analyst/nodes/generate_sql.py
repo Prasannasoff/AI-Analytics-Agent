@@ -1,4 +1,3 @@
-import json
 
 from app.agents.sql_analyst.schemas.state import SQLAnalystState
 from app.agents.sql_analyst.prompts.sql_generation import build_sql_prompt
@@ -8,9 +7,12 @@ llm_provider = LLMProvider()
 
 
 def generate_sql(state: SQLAnalystState):
+
     prompt = build_sql_prompt(
         question=state["question"],
-        schema=json.dumps(state["schema"], indent=2)
+        schema=state["schema"],
+        task=state["current_task"],
+        previous_results=state.get("task_results", {})
     )
 
     generated_sql = llm_provider.generate(prompt)

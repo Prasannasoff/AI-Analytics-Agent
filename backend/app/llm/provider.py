@@ -27,7 +27,12 @@ class LLMProvider:
         return response.choices[0].message.content.strip()
 
     @traceable(name="groq_generate_structured", run_type="llm")
-    def generate_structured(self,prompt: str,response_schema: type[BaseModel]):
+    def generate_structured(
+        self,
+        prompt: str,
+        response_schema: type[BaseModel],
+        schema_name: str = "analytics_response"
+    ):
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -40,7 +45,7 @@ class LLMProvider:
             response_format={
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "analytics_response",
+                    "name": schema_name,
                     "strict": True,
                     "schema": response_schema.model_json_schema()
                 }

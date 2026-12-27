@@ -9,7 +9,16 @@ class SQLAnalystAgent:
         self.graph = build_workflow()
 
     @traceable(name="sql_analyst_agent", run_type="chain")
-    def run(self, question: str):
-        return self.graph.invoke({
-            "question": question
-        })
+    def run(self, question: str, thread_id: str):
+        config = {
+            "configurable": {
+                "thread_id": thread_id
+            }
+        }
+        result= self.graph.invoke(
+            {"question": question},
+            config=config
+        )
+        print("AGENT RESULTS TYPE:", type(result.get("results")))
+        print("AGENT RESULTS:", result.get("results"))
+        return result

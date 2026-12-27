@@ -1,13 +1,32 @@
+
 from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import InMemorySaver
 
 from app.agents.sql_analyst.schemas.state import SQLAnalystState
-from app.agents.sql_analyst.nodes.generate_sql import generate_sql
-from app.agents.sql_analyst.nodes.validate_sql import validate_sql
-from app.agents.sql_analyst.nodes.execute_sql import execute_sql
+
+from app.agents.sql_analyst.nodes.manage_context import manage_context
+from app.agents.sql_analyst.nodes.plan_analytics import plan_analytics
 from app.agents.sql_analyst.nodes.analyze_results import analyze_results
+
+from app.agents.sql_analyst.services.task_executor import TaskExecutor
 from app.repositories.database_schema_repository import SchemaRepository
 
+
 schema_repository = SchemaRepository()
+task_executor = TaskExecutor()
+
+
+def prepare_request(state: SQLAnalystState):
+    return {
+        "execution_plan": [],
+        "completed_tasks": [],
+        "current_task": {},
+        "task_results": {},
+        "generated_sql": "",
+        "validated_sql": "",
+        "results": {},
+        "analysis": {}
+    }
 
 
 def load_schema(state: SQLAnalystState):
@@ -15,21 +34,77 @@ def load_schema(state: SQLAnalystState):
     return {"schema": schema}
 
 
+def execute_tasks(state: SQLAnalystState):
+
+    execution_result = task_executor.execute(
+        question=state["resolved_question"],
+        schema=state["schema"],
+        execution_plan=state["execution_plan"]
+    )
+
+    completed_tasks = execution_result["completed_tasks"]
+
+    if len(completed_tasks) == 1:
+        generated_sql = completed_tasks[0]["generated_sql"]
+        results = completed_tasks[0]["results"]
+    else:
+        generated_sql = ""
+        results = {
+            "tasks": [
+                {
+                    "task_id": task["task_id"],
+                    "description": task["description"],
+                    "generated_sql": task["generated_sql"],
+                    "validated_sql": task["validated_sql"],
+                    "results": task["results"],
+                    "status": task["status"]
+                }
+                for task in completed_tasks
+            ]
+        }
+
+    return {
+        "completed_tasks": completed_tasks,
+        "task_results": execution_result["task_results"],
+        "generated_sql": generated_sql,
+        "results": results
+    }
+
+def save_conversation(state: SQLAnalystState):
+    return {
+        "conversation_history": [
+            {
+                "question": state["question"],
+                "resolved_question": state["resolved_question"],
+                "execution_plan": state["execution_plan"],
+                "completed_tasks": state["completed_tasks"],
+                "answer": state["analysis"]
+            }
+        ]
+    }
+
+
 def build_workflow():
 
     workflow = StateGraph(SQLAnalystState)
 
+    workflow.add_node("prepare_request", prepare_request)
     workflow.add_node("load_schema", load_schema)
-    workflow.add_node("generate_sql", generate_sql)
-    workflow.add_node("validate_sql", validate_sql)
-    workflow.add_node("execute_sql", execute_sql)
+    workflow.add_node("manage_context", manage_context)
+    workflow.add_node("plan_analytics", plan_analytics)
+    workflow.add_node("execute_tasks", execute_tasks)
     workflow.add_node("analyze_results", analyze_results)
+    workflow.add_node("save_conversation", save_conversation)
 
-    workflow.add_edge(START, "load_schema")
-    workflow.add_edge("load_schema", "generate_sql")
-    workflow.add_edge("generate_sql", "validate_sql")
-    workflow.add_edge("validate_sql", "execute_sql")
-    workflow.add_edge("execute_sql", "analyze_results")
-    workflow.add_edge("analyze_results", END)
+    workflow.add_edge(START, "prepare_request")
+    workflow.add_edge("prepare_request", "load_schema")
+    workflow.add_edge("load_schema", "manage_context")
+    workflow.add_edge("manage_context", "plan_analytics")
+    workflow.add_edge("plan_analytics", "execute_tasks")
+    workflow.add_edge("execute_tasks", "analyze_results")
+    workflow.add_edge("analyze_results", "save_conversation")
+    workflow.add_edge("save_conversation", END)
 
-    return workflow.compile()
+    checkpointer = InMemorySaver()
+
+    return workflow.compile(checkpointer=checkpointer)

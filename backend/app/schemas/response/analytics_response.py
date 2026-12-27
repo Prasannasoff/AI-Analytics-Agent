@@ -19,6 +19,7 @@ class AnalyticsResponse(BaseModel):
 
 class QueryResponse(BaseModel):
     question: str
+    thread_id: str
     generated_sql: str
     results: dict[str, Any]
     analysis: AnalyticsResponse
