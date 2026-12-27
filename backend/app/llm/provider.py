@@ -1,4 +1,5 @@
 from groq import Groq
+from langsmith import traceable
 
 from app.core.config import settings
 from pydantic import BaseModel
@@ -10,6 +11,7 @@ class LLMProvider:
         self.client = Groq(api_key=settings.GROQ_API_KEY)
         self.model = settings.GROQ_MODEL
 
+    @traceable(name="groq_generate", run_type="llm")
     def generate(self, prompt: str) -> str:
         response = self.client.chat.completions.create(
             model=self.model,
@@ -24,6 +26,7 @@ class LLMProvider:
 
         return response.choices[0].message.content.strip()
 
+    @traceable(name="groq_generate_structured", run_type="llm")
     def generate_structured(self,prompt: str,response_schema: type[BaseModel]):
         response = self.client.chat.completions.create(
             model=self.model,

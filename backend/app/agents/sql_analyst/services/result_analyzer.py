@@ -13,6 +13,7 @@ class AnalyticsAgent:
     def build_analytics_context(self, results: dict) -> dict:
 
         rows = results["rows"]
+
         context = {
             "columns": results["columns"],
             "row_count": results["row_count"],
@@ -22,22 +23,33 @@ class AnalyticsAgent:
 
         for column in results["columns"]:
 
-            values = [
-                row[column]
-                for row in rows
-                if row.get(column) is not None
-            ]
+            values = []
+            numeric_values = []
+            value_counts = Counter()
+
+            for row in rows:
+                value = row.get(column)
+
+                if value is None:
+                    continue
+
+                values.append(value)
+                value_counts[value] += 1
+
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    numeric_values.append(value)
 
             summary = {
                 "non_null_count": len(values),
-                "distinct_count": len(set(values))
+                "distinct_count": len(value_counts),
+                "top_values": [
+                    {
+                        "value": value,
+                        "count": count
+                    }
+                    for value, count in value_counts.most_common(5)
+                ]
             }
-
-            numeric_values = [
-                value for value in values
-                if isinstance(value, (int, float))
-                and not isinstance(value, bool)
-            ]
 
             if numeric_values:
                 summary["min"] = min(numeric_values)
@@ -45,16 +57,6 @@ class AnalyticsAgent:
                 summary["average"] = round(
                     sum(numeric_values) / len(numeric_values), 2
                 )
-
-            value_counts = Counter(values)
-
-            summary["top_values"] = [
-                {
-                    "value": value,
-                    "count": count
-                }
-                for value, count in value_counts.most_common(5)
-            ]
 
             context["column_summaries"][column] = summary
 

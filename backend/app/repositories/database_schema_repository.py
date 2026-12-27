@@ -11,8 +11,11 @@ class SchemaRepository:
 
     def __init__(self):
         self.inspector = inspect(engine)
+        self._schema = None
 
     def get_database_schema(self):
+        if self._schema is not None:
+            return self._schema
         schema = {}
 
         tables = self.inspector.get_table_names()
@@ -44,4 +47,5 @@ class SchemaRepository:
                 ]
             }
 
-        return schema
+        self._schema = schema
+        return self._schema
