@@ -1,6 +1,7 @@
 from groq import Groq
 
 from app.core.config import settings
+from pydantic import BaseModel
 
 
 class LLMProvider:
@@ -22,3 +23,27 @@ class LLMProvider:
         )
 
         return response.choices[0].message.content.strip()
+
+    def generate_structured(self,prompt: str,response_schema: type[BaseModel]):
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0,
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "analytics_response",
+                    "strict": True,
+                    "schema": response_schema.model_json_schema()
+                }
+            }
+        )
+
+        content = response.choices[0].message.content
+
+        return response_schema.model_validate_json(content)
