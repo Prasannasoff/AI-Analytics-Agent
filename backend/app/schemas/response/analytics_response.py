@@ -1,20 +1,16 @@
-from typing import Literal, Any
-from pydantic import BaseModel, ConfigDict
+from typing import Any
+from pydantic import BaseModel
+
+
+class AnalyticsDataset(BaseModel):
+    id: str
+    description: str
+    columns: list[str]
+    rows: list[dict[str, Any]]
 
 
 class AnalyticsResponse(BaseModel):
-
-    model_config = ConfigDict(extra="forbid")
-
-    answer: str
-    response_type: Literal[
-        "text",
-        "list",
-        "comparison",
-        "table",
-        "summary"
-    ]
-    data: list[dict[str, Any]] | None = None
+    datasets: list[AnalyticsDataset]
 
 
 class QueryResponse(BaseModel):

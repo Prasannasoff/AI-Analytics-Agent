@@ -12,6 +12,10 @@ class AnalyticsTask(BaseModel):
     description: str = Field(
         description="Analytical objective of this task"
     )
+    
+    required_tables: list[str] = Field(
+        description="Exact database table names required to execute this task"
+    )
 
     depends_on: list[str] = Field(
         description="IDs of tasks that must complete before this task. "
