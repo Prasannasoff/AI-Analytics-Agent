@@ -1,10 +1,12 @@
 
+import json
+
+
 def build_analytics_planning_prompt(
     question: str,
     schema: dict,
     conversation_context: str,
-    conversation_history: list,
-    previous_results: dict
+    previous_turn_results: list,
 ):
 
     return f"""
@@ -18,16 +20,13 @@ USER QUESTION:
 {question}
 
 DATABASE SCHEMA:
-{schema}
+{json.dumps(schema, default=str)}
 
 RELEVANT CONVERSATION CONTEXT:
 {conversation_context}
 
-CONVERSATION HISTORY:
-{conversation_history}
-
-PREVIOUS RESULTS:
-{previous_results}
+PREVIOUS TURN RESULTS (HISTORICAL REFERENCE DATA ONLY):
+{json.dumps(previous_turn_results, default=str)}
 
 INSTRUCTIONS:
 
@@ -62,14 +61,19 @@ INSTRUCTIONS:
 8. Identify only the database tables required for each task.
    Use exact table names from the provided schema.
 
-9. Reuse previous results when the question refers to previously
-   identified entities. Do not unnecessarily repeat completed analysis.
+9. When the question refers to previously identified entities, subsets, or
+   ordinal positions (e.g. "these 5", "the first two", "it", "them"), inspect
+   the columns and ordered rows in PREVIOUS TURN RESULTS, extract the exact
+   entity IDs, names, or filter values, and include them explicitly in the task
+   `description` along with exact `required_tables` from DATABASE SCHEMA so
+   SQL generation can query PostgreSQL directly. Never leave `required_tables`
+   empty for database queries.
 
 10. Each task must have:
-    - A unique task_id.
+    - A unique task_id (e.g. "task_1", "task_2" for the current plan).
     - One distinct analytical objective.
-    - Exact required_tables.
-    - Correct dependencies.
+    - Exact required_tables from DATABASE SCHEMA.
+    - Correct dependencies within THIS execution plan only.
     - A clear expected_output.
 
 11. Every task must be executable through a read-only SQL query.
@@ -79,8 +83,11 @@ INSTRUCTIONS:
 13. Do not create tasks for natural-language explanations,
     summaries, or response formatting.
 
-14. Ensure all dependencies reference existing task IDs.
-    Avoid circular dependencies.
+14. STRICT DEPENDENCY RULE: `depends_on` may ONLY reference `task_id` values
+    defined in THIS execution plan. PREVIOUS TURN RESULTS are historical data
+    from earlier requests, NOT tasks in the current plan—never reference
+    previous turns in `depends_on`. For a single-task follow-up, `depends_on`
+    must be `[]`. Avoid circular dependencies.
 
 IMPORTANT:
 A single SQL query can answer multiple analytical requirements.

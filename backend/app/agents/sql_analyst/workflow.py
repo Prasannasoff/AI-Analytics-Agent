@@ -8,6 +8,8 @@ from app.agents.sql_analyst.nodes.manage_context import manage_context
 from app.agents.sql_analyst.nodes.plan_analytics import plan_analytics
 
 from app.agents.sql_analyst.services.task_executor import TaskExecutor
+from app.agents.sql_analyst.services.memory_retriever import build_turn_memory
+from app.core.config import settings
 from app.repositories.database_schema_repository import SchemaRepository
 
 
@@ -17,6 +19,11 @@ task_executor = TaskExecutor()
 
 def prepare_request(state: SQLAnalystState):
     return {
+        "resolved_question": "",
+        "is_follow_up": False,
+        "relevant_context": "",
+        "relevant_turn_indices": [],
+        "retrieved_memory": [],
         "execution_plan": [],
         "completed_tasks": [],
         "current_task": {},
@@ -82,20 +89,24 @@ def execute_tasks(state: SQLAnalystState):
 
 
 def save_conversation(state: SQLAnalystState):
+    history = state.get("conversation_history", [])
+    next_turn_index = (history[-1]["turn_index"] + 1) if history else 1
+
+    turn_memory = build_turn_memory(
+        turn_index=next_turn_index,
+        question=state["question"],
+        resolved_question=state["resolved_question"],
+        execution_plan=state["execution_plan"],
+        completed_tasks=state["completed_tasks"],
+        max_rows=settings.MEMORY_MAX_STORED_ROWS,
+    )
+
     return {
-        "conversation_history": [
-            {
-                "question": state["question"],
-                "resolved_question": state["resolved_question"],
-                "execution_plan": state["execution_plan"],
-                "completed_tasks": state["completed_tasks"],
-                "answer": state["analysis"]
-            }
-        ]
+        "conversation_history": [turn_memory]
     }
 
 
-def build_workflow():
+def build_workflow(checkpointer=None):
 
     workflow = StateGraph(SQLAnalystState)
 
@@ -115,6 +126,7 @@ def build_workflow():
     workflow.add_edge("execute_tasks", "save_conversation")
     workflow.add_edge("save_conversation", END)
 
-    checkpointer = InMemorySaver()
+    if checkpointer is None:
+        checkpointer = InMemorySaver()
 
     return workflow.compile(checkpointer=checkpointer)

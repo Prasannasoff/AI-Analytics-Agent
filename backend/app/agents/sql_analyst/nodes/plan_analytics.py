@@ -16,8 +16,7 @@ def plan_analytics(state):
         question=state["resolved_question"],
         schema=state["schema"],
         conversation_context=state.get("relevant_context", ""),
-        conversation_history=state.get("conversation_history", []),
-        previous_results=state.get("task_results", {})
+        previous_turn_results=state.get("retrieved_memory", []),
     )
 
     plan = llm_provider.generate_structured(

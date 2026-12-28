@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     LANGSMITH_AGENT_ID: str | None = None
     LANGSMITH_AGENT_ENVIRONMENT: str | None = None
 
+    # Short-term conversation memory limits (None = unbounded)
+    MEMORY_MAX_HISTORY_TURNS: int = 20
+    MEMORY_MAX_STORED_ROWS: int | None = None
+    MEMORY_INDEX_WINDOW_TURNS: int | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8"
