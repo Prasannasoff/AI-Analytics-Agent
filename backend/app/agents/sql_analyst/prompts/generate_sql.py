@@ -37,4 +37,14 @@ RULES:
 8. Do not independently recalculate completed tasks unless necessary.
 9. Generate SQL only for the current analytical task.
 10. Return only the SQL query without Markdown formatting.
+11. Generate exactly ONE SQL statement for the current task.
+12. If the task requires multiple intermediate analytical steps,
+    use CTEs or subqueries within that single SQL statement.
+13. Never generate multiple independent SELECT statements.
+14. Never terminate a query and start another SELECT statement.
+15. All requested final outputs must be returned by the same
+    final SELECT statement.
+16. If multiple result sections are required, combine them into
+    one consistent result structure using JOINs or UNION ALL.
+    Ensure all UNION branches have compatible columns and data types.
 """

@@ -1,3 +1,4 @@
+
 import sqlglot
 from sqlglot import exp
 
@@ -13,10 +14,12 @@ class SQLValidator:
 
         query = statements[0]
 
-        if not isinstance(query, exp.Select):
+        # Allow SELECT queries, including CTEs and UNION operations.
+        if not isinstance(query, exp.Query):
             raise ValueError("Only SELECT queries are allowed")
 
-        if query.args.get("into"):
+        # Prevent SELECT INTO.
+        if query.find(exp.Into):
             raise ValueError("SELECT INTO is not allowed")
 
         return query.sql(dialect="postgres")
