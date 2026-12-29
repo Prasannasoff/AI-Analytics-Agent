@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.schemas.request.analytics_request import QueryRequest
-from app.schemas.response.analytics_response import QueryResponse
-from app.services.analytics_service import QueryService
+from app.schemas.request.query import QueryRequest
+from app.schemas.response.query import QueryResponse
+from app.services.query_service import QueryService
 
 router = APIRouter()
 

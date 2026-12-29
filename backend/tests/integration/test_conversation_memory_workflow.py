@@ -40,7 +40,7 @@ class TestConversationMemoryWorkflow(unittest.TestCase):
 
     @patch("app.agents.sql_analyst.workflow.task_executor")
     @patch("app.agents.sql_analyst.workflow.schema_repository")
-    @patch("app.agents.sql_analyst.nodes.plan_analytics.llm_provider")
+    @patch("app.agents.sql_analyst.nodes.plan_tasks.llm_provider")
     @patch("app.agents.sql_analyst.nodes.manage_context.llm_provider")
     def test_multiturn_followup_and_thread_isolation(
         self,

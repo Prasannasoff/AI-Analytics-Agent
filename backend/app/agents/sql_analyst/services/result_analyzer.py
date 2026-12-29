@@ -2,8 +2,8 @@
 from collections import Counter
 
 from app.llm.provider import LLMProvider
-from app.agents.sql_analyst.schemas.analysis_output import AnalyticsLLMResponse
-from app.agents.sql_analyst.prompts.result_analysis import build_analytics_prompt
+from app.agents.sql_analyst.schemas.analysis import AnalyticsLLMResponse
+from app.agents.sql_analyst.prompts.analyze_results import build_analytics_prompt
 
 
 class AnalyticsAgent:

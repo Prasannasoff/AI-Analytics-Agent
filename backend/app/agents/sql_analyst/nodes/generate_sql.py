@@ -1,6 +1,6 @@
 
 from app.agents.sql_analyst.schemas.state import SQLAnalystState
-from app.agents.sql_analyst.prompts.sql_generation import build_sql_prompt
+from app.agents.sql_analyst.prompts.generate_sql import build_sql_prompt
 from app.llm.provider import LLMProvider
 
 llm_provider = LLMProvider()

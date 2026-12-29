@@ -1,7 +1,7 @@
 from app.llm.provider import LLMProvider
 from app.core.config import settings
 from app.agents.sql_analyst.schemas.context import ContextResolution
-from app.agents.sql_analyst.prompts.context_management import build_context_prompt
+from app.agents.sql_analyst.prompts.manage_context import build_context_prompt
 from app.agents.sql_analyst.services.memory_retriever import (
     build_turn_index,
     retrieve_turns_by_indices,

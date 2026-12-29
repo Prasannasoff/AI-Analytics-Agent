@@ -5,7 +5,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app.agents.sql_analyst.schemas.state import SQLAnalystState
 
 from app.agents.sql_analyst.nodes.manage_context import manage_context
-from app.agents.sql_analyst.nodes.plan_analytics import plan_analytics
+from app.agents.sql_analyst.nodes.plan_tasks import plan_tasks
 
 from app.agents.sql_analyst.services.task_executor import TaskExecutor
 from app.agents.sql_analyst.services.memory_retriever import build_turn_memory
@@ -113,7 +113,7 @@ def build_workflow(checkpointer=None):
     workflow.add_node("prepare_request", prepare_request)
     workflow.add_node("load_schema", load_schema)
     workflow.add_node("manage_context", manage_context)
-    workflow.add_node("plan_analytics", plan_analytics)
+    workflow.add_node("plan_tasks", plan_tasks)
     workflow.add_node("execute_tasks", execute_tasks)
     # workflow.add_node("analyze_results", analyze_results)
     workflow.add_node("save_conversation", save_conversation)
@@ -121,8 +121,8 @@ def build_workflow(checkpointer=None):
     workflow.add_edge(START, "prepare_request")
     workflow.add_edge("prepare_request", "load_schema")
     workflow.add_edge("load_schema", "manage_context")
-    workflow.add_edge("manage_context", "plan_analytics")
-    workflow.add_edge("plan_analytics", "execute_tasks")
+    workflow.add_edge("manage_context", "plan_tasks")
+    workflow.add_edge("plan_tasks", "execute_tasks")
     workflow.add_edge("execute_tasks", "save_conversation")
     workflow.add_edge("save_conversation", END)
 

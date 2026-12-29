@@ -2,7 +2,7 @@
 from app.llm.provider import LLMProvider
 
 from app.agents.sql_analyst.schemas.task import AnalyticsPlan
-from app.agents.sql_analyst.prompts.analytics_planning import (
+from app.agents.sql_analyst.prompts.plan_tasks import (
     build_analytics_planning_prompt
 )
 
@@ -10,7 +10,7 @@ from app.agents.sql_analyst.prompts.analytics_planning import (
 llm_provider = LLMProvider()
 
 
-def plan_analytics(state):
+def plan_tasks(state):
 
     prompt = build_analytics_planning_prompt(
         question=state["resolved_question"],
