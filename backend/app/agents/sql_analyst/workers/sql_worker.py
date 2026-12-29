@@ -29,10 +29,6 @@ class SQLWorker:
 
         # Execute validated SQL
         state.update(execute_sql(state))
-        print("SQL WORKER OUTPUT:", result if False else {
-    "keys": list(state.keys()),
-    "results_keys": list(state["results"].keys())
-})
 
         return {
             "task_id": task["task_id"],

@@ -15,10 +15,8 @@ class SQLAnalystAgent:
                 "thread_id": thread_id
             }
         }
-        result= self.graph.invoke(
+        result = self.graph.invoke(
             {"question": question},
             config=config
         )
-        print("AGENT RESULTS TYPE:", type(result.get("results")))
-        print("AGENT RESULTS:", result.get("results"))
         return result

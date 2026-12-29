@@ -97,8 +97,6 @@ class TaskExecutor:
 
             del pending_tasks[task["task_id"]] #Deleting the completed tasks.
 
-        print("TASK EXECUTOR OUTPUT:", completed_tasks)
-
         return {
             "completed_tasks": completed_tasks,
             "task_results": task_results

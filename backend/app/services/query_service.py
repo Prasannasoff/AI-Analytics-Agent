@@ -10,9 +10,6 @@ class QueryService:
 
         result = self.sql_analyst_graph.run(question, thread_id)
 
-        print("SERVICE RESULTS TYPE:", type(result["results"]))
-        print("SERVICE RESULTS:", result["results"])
-
         return {
             "question": question,
             "thread_id": thread_id,
