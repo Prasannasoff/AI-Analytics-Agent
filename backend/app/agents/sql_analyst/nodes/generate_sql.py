@@ -12,7 +12,8 @@ def generate_sql(state: SQLAnalystState):
         question=state["question"],
         schema=state["schema"],
         task=state["current_task"],
-        previous_results=state.get("task_results", {})
+        previous_results=state.get("task_results", {}),
+        retrieved_memory=state.get("retrieved_memory", [])
     )
 
     generated_sql = llm_provider.generate(prompt)

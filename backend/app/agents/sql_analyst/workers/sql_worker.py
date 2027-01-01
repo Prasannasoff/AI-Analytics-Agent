@@ -11,14 +11,16 @@ class SQLWorker:
         question: str,
         schema: dict,
         task: dict,
-        previous_results: dict
+        previous_results: dict,
+        retrieved_memory: list | None = None
     ):
 
         state = {
             "question": question,
             "schema": schema,
             "current_task": task,
-            "task_results": previous_results
+            "task_results": previous_results,
+            "retrieved_memory": retrieved_memory or []
         }
 
         # Generate SQL for the current task

@@ -45,7 +45,8 @@ def execute_tasks(state: SQLAnalystState):
     execution_result = task_executor.execute(
         question=state["resolved_question"],
         schema=state["schema"],
-        execution_plan=state["execution_plan"]
+        execution_plan=state["execution_plan"],
+        retrieved_memory=state.get("retrieved_memory", [])
     )
 
     completed_tasks = execution_result["completed_tasks"]

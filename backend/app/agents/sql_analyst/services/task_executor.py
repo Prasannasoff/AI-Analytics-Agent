@@ -19,6 +19,7 @@ class TaskExecutor:
         question: str,
         schema: dict,
         execution_plan: list[dict],
+        retrieved_memory: list[dict] | None = None,
     ):
 
         pending_tasks = {
@@ -88,7 +89,8 @@ class TaskExecutor:
                 previous_results={
                     dependency: task_results[dependency]
                     for dependency in task.get("depends_on", [])
-                }
+                },
+                retrieved_memory=retrieved_memory
             )
 
             task_results[task["task_id"]] = result
