@@ -47,4 +47,4 @@ class SQLAnalystState(TypedDict, total=False):
     results: dict[str, Any]
 
     # Final response
-    analysis: dict[str, Any]
+    visualizations: list[dict[str, Any]]

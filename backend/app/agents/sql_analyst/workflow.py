@@ -9,6 +9,7 @@ from app.agents.sql_analyst.nodes.plan_tasks import plan_tasks
 
 from app.agents.sql_analyst.services.task_executor import TaskExecutor
 from app.agents.sql_analyst.services.memory_retriever import build_turn_memory
+from app.agents.sql_analyst.services.visualization_builder import build_visualization
 from app.core.config import settings
 from app.repositories.database_schema_repository import SchemaRepository
 
@@ -30,8 +31,7 @@ def prepare_request(state: SQLAnalystState):
         "task_results": {},
         "generated_sql": "",
         "validated_sql": "",
-        "results": {},
-        "analysis": {}
+        "visualizations": []
     }
 
 
@@ -49,32 +49,11 @@ def execute_tasks(state: SQLAnalystState):
     )
 
     completed_tasks = execution_result["completed_tasks"]
-    
-    results = {
-        "tasks": [
-            {
-                "task_id": task["task_id"],
-                "description": task["description"],
-                "generated_sql": task["generated_sql"],
-                "validated_sql": task["validated_sql"],
-                "results": task["results"],
-                "status": task["status"]
-            }
-            for task in completed_tasks
-        ]
-    }
 
-    analysis = {
-        "datasets": [
-            {
-                "id": task["task_id"],
-                "description": task["description"],
-                "columns": task["results"]["columns"],
-                "rows": task["results"]["rows"]
-            }
-            for task in completed_tasks
-        ]
-    }
+    visualizations = [
+        build_visualization(task).model_dump()
+        for task in completed_tasks
+    ]
 
     return {
         "completed_tasks": completed_tasks,
@@ -83,8 +62,7 @@ def execute_tasks(state: SQLAnalystState):
             completed_tasks[0]["generated_sql"]
             if len(completed_tasks) == 1 else ""
         ),
-        "results": results,
-        "analysis": analysis
+        "visualizations": visualizations,
     }
 
 
@@ -115,7 +93,6 @@ def build_workflow(checkpointer=None):
     workflow.add_node("manage_context", manage_context)
     workflow.add_node("plan_tasks", plan_tasks)
     workflow.add_node("execute_tasks", execute_tasks)
-    # workflow.add_node("analyze_results", analyze_results)
     workflow.add_node("save_conversation", save_conversation)
 
     workflow.add_edge(START, "prepare_request")

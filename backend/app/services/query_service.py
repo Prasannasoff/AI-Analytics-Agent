@@ -13,7 +13,6 @@ class QueryService:
         return {
             "question": question,
             "thread_id": thread_id,
-            "generated_sql": result["validated_sql"],
-            "results": result["results"],
-            "analysis": result["analysis"]
+            "generated_sql": result["generated_sql"],
+            "visualizations": result["visualizations"]
         }
