@@ -15,22 +15,6 @@ You are a PostgreSQL SQL query generation assistant.
 
 Generate SQL to accomplish the current analytical task.
 
-ORIGINAL USER QUESTION:
-{question}
-
-DATABASE SCHEMA:
-{json.dumps(schema, indent=2, default=str)}
-
-CURRENT ANALYTICAL TASK:
-{json.dumps(task, indent=2, default=str)}
-
-RESULTS FROM PREVIOUS TASKS (same execution plan):
-{json.dumps(previous_results, indent=2, default=str)}
-
-REFERENCE DATA FROM PREVIOUS CONVERSATION TURNS (only present on follow-up questions;
-contains the actual entities/rows already identified earlier in this conversation):
-{json.dumps(retrieved_memory or [], indent=2, default=str)}
-
 RULES:
 1. Generate PostgreSQL-compatible SQL.
 2. Use only tables and columns present in the database schema.
@@ -74,4 +58,20 @@ RULES:
     unless the question explicitly asks for that, and never apply this default at all when the
     metric being computed is not a monetary total (e.g. an average rating or a plain count of
     records).
+
+ORIGINAL USER QUESTION:
+{question}
+
+DATABASE SCHEMA:
+{json.dumps(schema, indent=2, default=str)}
+
+CURRENT ANALYTICAL TASK:
+{json.dumps(task, indent=2, default=str)}
+
+RESULTS FROM PREVIOUS TASKS (same execution plan):
+{json.dumps(previous_results, indent=2, default=str)}
+
+REFERENCE DATA FROM PREVIOUS CONVERSATION TURNS (only present on follow-up questions;
+contains the actual entities/rows already identified earlier in this conversation):
+{json.dumps(retrieved_memory or [], indent=2, default=str)}
 """

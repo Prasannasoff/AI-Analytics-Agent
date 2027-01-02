@@ -1,8 +1,12 @@
+import logging
+
 from groq import Groq
 from langsmith import traceable
 
 from app.core.config import settings
 from pydantic import BaseModel
+
+logger = logging.getLogger(__name__)
 
 
 class LLMProvider:
@@ -10,6 +14,26 @@ class LLMProvider:
     def __init__(self):
         self.client = Groq(api_key=settings.GROQ_API_KEY)
         self.model = settings.GROQ_MODEL
+
+    def _log_cache_usage(self, call_name: str, usage) -> None:
+        if usage is None:
+            logger.info("%s: no usage returned by Groq", call_name)
+            return
+
+        cached_tokens = (
+            usage.prompt_tokens_details.cached_tokens
+            if usage.prompt_tokens_details is not None
+            else None
+        )
+        logger.info(
+            "%s: prompt_tokens=%s cached_tokens=%s total_tokens=%s "
+            "cache_hit=%s",
+            call_name,
+            usage.prompt_tokens,
+            cached_tokens,
+            usage.total_tokens,
+            bool(cached_tokens),
+        )
 
     @traceable(name="groq_generate", run_type="llm")
     def generate(self, prompt: str) -> str:
@@ -23,6 +47,8 @@ class LLMProvider:
             ],
             temperature=0
         )
+
+        self._log_cache_usage("generate", response.usage)
 
         return response.choices[0].message.content.strip()
 
@@ -51,6 +77,8 @@ class LLMProvider:
                 }
             }
         )
+
+        self._log_cache_usage("generate_structured", response.usage)
 
         content = response.choices[0].message.content
 

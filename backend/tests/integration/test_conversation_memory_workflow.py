@@ -177,7 +177,10 @@ class TestConversationMemoryWorkflow(unittest.TestCase):
         planner_prompt_turn2 = mock_plan_llm.generate_structured.call_args_list[1].kwargs["prompt"]
         self.assertIn("PREVIOUS TURN RESULTS", planner_prompt_turn2)
         self.assertIn("Ocean View", planner_prompt_turn2)
-        self.assertNotIn("task_id", planner_prompt_turn2.split("PREVIOUS TURN RESULTS")[1])
+        self.assertNotIn(
+            "task_id",
+            planner_prompt_turn2.split("PREVIOUS TURN RESULTS (HISTORICAL REFERENCE DATA ONLY):")[1],
+        )
 
         # Turn 1 on thread B must be completely isolated from thread A
         res_b = graph.invoke({"question": "Which one has the highest revenue?"}, config=config_b)

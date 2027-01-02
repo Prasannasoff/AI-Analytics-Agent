@@ -9,12 +9,6 @@ You are a conversational context manager for a business analytics agent.
 Your responsibility is to understand the user's current question
 and select which previous conversation turns (if any) are needed to answer it.
 
-CURRENT QUESTION:
-{question}
-
-CONVERSATION TURN INDEX:
-{json.dumps(turn_index, default=str)}
-
 INSTRUCTIONS:
 
 1. Determine whether the current question depends on previous conversation context (`is_follow_up`).
@@ -33,4 +27,10 @@ INSTRUCTIONS:
    the ambiguity in `relevant_context`.
 
 Return the structured context resolution.
+
+CURRENT QUESTION:
+{question}
+
+CONVERSATION TURN INDEX:
+{json.dumps(turn_index, default=str)}
 """

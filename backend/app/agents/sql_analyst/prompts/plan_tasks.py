@@ -16,18 +16,6 @@ Your responsibility is to understand the user's analytical objective
 and generate the minimum number of SQL-executable tasks required
 to answer the complete question.
 
-USER QUESTION:
-{question}
-
-DATABASE SCHEMA:
-{json.dumps(schema, default=str)}
-
-RELEVANT CONVERSATION CONTEXT:
-{conversation_context}
-
-PREVIOUS TURN RESULTS (HISTORICAL REFERENCE DATA ONLY):
-{json.dumps(previous_turn_results, default=str)}
-
 INSTRUCTIONS:
 
 1. Understand the complete analytical objective.
@@ -95,4 +83,16 @@ Do not create multiple tasks merely because the question requests
 multiple metrics or operations.
 
 Return the minimum number of tasks required.
+
+USER QUESTION:
+{question}
+
+DATABASE SCHEMA:
+{json.dumps(schema, default=str)}
+
+RELEVANT CONVERSATION CONTEXT:
+{conversation_context}
+
+PREVIOUS TURN RESULTS (HISTORICAL REFERENCE DATA ONLY):
+{json.dumps(previous_turn_results, default=str)}
 """
